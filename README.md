@@ -1083,6 +1083,56 @@ None of this is a theorem: proving that the narrow-band share grows would need b
 - **Conditional, in Lean:** `muA_ac_of_localTight`. Its hypothesis is now known numerically to **fail** for the rational-flux approximants `μ_q`. It remains open for the continuous-flux model `σ_L`, whose round-9 tails were unresolved.
 - **Open (O):** absolute continuity; `WeightedTarget`; `FejerEntropyTarget`; `Δ(A) ≤ 1` in Lean; a flux Wegner estimate at scales above the band widths.
 
+### 14. Exact finite-volume determinants and the escape criterion for `Δ(A) = 1` (round 11)
+
+Labels: (U) unconditional and in Lean; (N) numerics; (O) open. **Absolute continuity of `μ_A` is not proved, and neither is `Δ(A) = 1`.**
+
+#### 1. (U) `∫ log|E| dν_N = 2 log 2 / N` exactly, for every odd prime `N`
+
+Files: `ThomLean/Round11/CyclicDet.lean`, `ThomLean/Round11/Block.lean` (namespace `ThomRound11`).
+
+- **`det_cyc`**: an odd cyclic chiral Jacobi matrix (zero diagonal, bonds `b(l)` and `conj b(l)`) has `det = ∏ b + conj ∏ b`. Only the two cyclic shifts contribute (`perm_shift_cases`, a counting argument mod an odd `N`), and both have sign `+1` (`sign_addRight_one`, odd order).
+- **`det_adjC_eq`**: `det A_N = ∏_{p,t} det H_{p,t}`. The chain vectors `F^{p,t}_{δ_l}` form a matrix `B` with `A B = B D` (`adjC_mul_Bm`, from `cAdj_Fv`) and `Bᴴ B = N² · 1` (`conjTranspose_Bm_mul`, from `ip_Fv`), with `D` block diagonal.
+- **`prod_bond_of_ne`**: for `p ≠ 0` the bonds `1 + ψ(t + p(n+1))` run over all `1 + ψ(m)`, and `∏_m (1 + ψ m) = 2` (`prod_one_add_psi`, via round 9's `prod_one_add_root`). So `det H_{p,t} = 4` (`det_chain_of_ne`).
+- **`norm_det_chain_zero`**: `|det H_{0,t}| = 2 |1 + ψ t|^N`, because `(1 + ψ t)^N` is real.
+- **`log_abs_det_adj`**: `log |det A_N| = 2 N² log 2`; **`integral_log_nuQ_eq`**: `∫ log|E| dν_N = 2 log 2 / N`.
+
+This upgrades the round-10 side observation (then numerical) to a theorem. No novelty is claimed: it is an elementary computation in the finite chiral model.
+
+#### 2. (U) `Δ(A) = 1` ⟺ no logarithmic mass escapes to `0`
+
+File: `ThomLean/Round11/Escape.lean`. Let `escLog T n = ∫ g_T dν_n − ∫ log|E| dν_n`, the log-mass of `ν_n` below `e^{−T}` (`g_T` = `logTrunc T`).
+
+- `tendsto_integral_nuQ`: `∫ g dν_n → ∫ g dμ_A` for continuous `g`.
+- `tendsto_escLog`: along any sequence of odd primes `N → ∞`, `escLog T → ∫ g_T dμ_A`.
+- **`integral_log_muA_eq_zero_iff`**: `∫ log|E| dμ_A = 0` iff for every `ε > 0` there is `T` with `escLog T (N) < ε` for all large primes `N` in the sequence.
+
+So the reverse inequality `Δ(A) ≤ 1` is exactly a uniform-integrability statement for `log|E|` under `ν_N` at `0`. **That statement is not proved (O).** By the literature (Thouless formula, Bourgain–Jitomirskaya, `0 ∈ Σ_θ`), `Δ(A) = 1` holds, so the escape must vanish; this is not used in Lean.
+
+#### 3. (N) The log-mass of `ν_N` near `0` (`numerics/logmass.py`, `logmass_exact.py`)
+
+For `p ≠ 0`, `H_{p,t+p}` is a cyclic shift of `H_{p,t}`, so only `2N − 1` chains need diagonalizing. Double precision rounds the smallest eigenvalues up to `~1e−16`. The exact identity `|det H_{p,t}| = 4` recovers, chain by chain, the exact log-mass carried by the unresolved eigenvalues (checked against 80-digit `mpmath` at `N = 61`, `p = 30`: true `3.6e−16`, numpy `4.1e−15`).
+
+| N | `L_{0.1}` | `L_{0.01}` | `L_{1e−3}` | `L_{1e−4}` (corrected) | log-mass below `1e−12` | chains with unresolved eigenvalues |
+|---|---|---|---|---|---|---|
+| 61 | 0.337 | 0.176 | 0.090 | 0.067 | 0.019 | 3.3% |
+| 211 | 0.344 | 0.187 | 0.112 | 0.079 | 0.017 | 4.8% |
+| 401 | 0.345 | 0.192 | 0.116 | 0.082 | 0.019 | 7.0% |
+| 601 | | | | | 0.020 | 8.7% |
+
+Here `L_δ(N) = ∫_{|E|<δ} |log|E|| dν_N`.
+
+- By weak convergence and the exact identity, `L_δ(N) → ∫_{|E|≥δ} log|E| dμ_A` (the same argument as `tendsto_escLog`). So these columns stabilize in `N` by necessity, and they estimate `log Δ(A) + ∫_{|E|<δ} |log|E|| dμ_A`.
+- The values fit `≈ 0.6–0.9 / log(1/δ)` from `δ = 0.1` down to `1e−12`. That matches the proved bounds `c/log²(1/h) ≤ μ_A([−h,h]) ≤ C(log log)³/log²(1/h)` (rounds 6 and 8), and it is consistent with `Δ(A) = 1`.
+- The exponentially small eigenvalues (mean `log|λ| ≈ −55` at `N ≥ 211`) sit in chains with flux `p/N` near `1/2`, and near `1/4`, `3/4`, `1/8`, …: nearly decoupled bonds `|1 + ψ| ≈ 0`.
+- The numerics cannot separate a vanishing escape from a small positive one at these `N`. They are not evidence either way on `Δ(A) ≤ 1` beyond consistency.
+
+#### 4. Status
+
+- **Unconditional, in Lean:** everything from rounds 1–10, plus the exact identity `∫ log|E| dν_N = 2 log 2/N` and the escape criterion for `Δ(A) = 1`.
+- **Not attacked this round:** flux-averaged Wegner estimates, `WeightedTarget`, `FejerEntropyTarget`. I found no estimate I could prove at scales above the band widths.
+- **Open (O):** absolute continuity; `WeightedTarget`; `FejerEntropyTarget`; uniform integrability of `log|E|` under `ν_N` at `0` (equivalently `Δ(A) ≤ 1` in Lean); a flux Wegner estimate above band scale.
+
 ## Numerical evidence (see `numerics/README.md`)
 
 Round 3 (`n ≤ 256`, see `numerics/README.md`): the weighted block energy `∑_{[128,256)} d_n²`

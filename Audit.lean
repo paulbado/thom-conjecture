@@ -365,3 +365,8 @@ open ThomChebyshev ThomHeisenberg ThomReductions ThomBridge
 #print axioms ThomRound11.norm_det_chain_zero
 #print axioms ThomRound11.log_abs_det_adj
 #print axioms ThomRound11.integral_log_nuQ_eq
+#print axioms ThomRound11.tendsto_integral_nuQ
+#print axioms ThomRound11.tendsto_escLog
+#print axioms ThomRound11.tendsto_integral_logTrunc_muA
+#print axioms ThomRound11.integral_log_le_logTrunc_muA
+#print axioms ThomRound11.integral_log_muA_eq_zero_iff

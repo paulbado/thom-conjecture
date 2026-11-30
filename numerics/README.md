@@ -364,3 +364,9 @@ Evidence only. Lean proves `H_n(μ_A) ≤ 2H_n(σ_{2W}) + 2log2 + 1`. No uniform
   - The share of bands with `q²w < c` grows with q for every c and every energy window (25% quantile of `q²w`: 0.84 → 0.0078 for q = 31 → 503).
   - So `μ_q` is not uniformly integrable (numerically).
 * No tightness or regularity claim is made.
+
+## Round 11: log-mass of ν_N near 0 (`logmass.py`, `logmass_exact.py`)
+
+* `python3 logmass.py N …` (N odd prime): `L_δ(N) = ∫_{|E|<δ} |log|E|| dν_N` from the chain spectra (only `2N−1` chains are needed, since `H_{p,t+p}` is a shift of `H_{p,t}` for `p ≠ 0`). The check column uses the exact Lean identity `∫ log|E| dν_N = 2 log 2/N`; the defect comes from eigenvalues below double precision and is added back in `Lc_1e-4`. Output: `out_logmass.txt`.
+* `python3 logmass_exact.py N …`: exact log-mass below `1e−12`, via `|det H_{p,t}| = 4` chain by chain. `--verify N p` compares one chain against 80-digit mpmath. Output: `out_logmass_exact.txt`.
+* Findings: `L_δ(N)` stabilizes in N (as it must) at about `0.6–0.9/log(1/δ)`, consistent with the round-6/8 bounds and with `Δ(A) = 1`. The exponentially small eigenvalues come from fluxes near 1/2 (and 1/4, 3/4, …). No claim about `Δ(A) ≤ 1` is made.
