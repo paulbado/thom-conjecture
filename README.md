@@ -79,6 +79,8 @@ torsion-free groups.
   `det J_{2m} = (−1)^m ∏|b_{2j}|²` for open chiral chains; `avg_logdet_grid`: on odd grids the
   averaged normalized log-determinant is exactly `log 2/N`. `muA_ac_of_localTight`: moment
   convergence plus local tightness (`LocalTightBound`) implies `μ_A ≪ dE` (§12).
+* **Fuglede–Kadison lower bound (round 10).** `ThomRound10.integral_log_muA_nonneg`:
+  `∫ log|E| dμ_A ≥ 0`, i.e. `Δ(A) ≥ 1`. The proof uses the integer characteristic polynomials of the finite quotients, transitivity, and dominated convergence (§13). The reverse inequality is not in Lean.
 * **Conditional absolute continuity.** Each open target below implies `μ_A ≪ Lebesgue`
   (`ThomConclusions.muA_ac_of_principal`, `ThomNoAtoms.muA_ac_of_weightedTarget`,
   `ThomConclusions.muA_ac_of_LqTarget`, `ThomFejer.muA_ac_of_fejerTarget`,
@@ -133,8 +135,8 @@ scripts/module_status.sh           # per-module build table
 
 ### Status of each module
 
-Last local verification (round 9): full `lake build` succeeds (7788 jobs),
-334 theorems audited, all depending only on `propext`, `Classical.choice`, `Quot.sound`.
+Last local verification (round 10): full `lake build` succeeds (7790 jobs),
+347 theorems audited, all depending only on `propext`, `Classical.choice`, `Quot.sound`.
 The live status of every module is in the summary of the latest workflow run.
 
 | Module | File | Build | Theorems/lemmas | Audited in Audit.lean |
@@ -185,6 +187,7 @@ The live status of every module is in the summary of the latest workflow run.
 | `ThomLean.Round9.FejerZero` | `ThomLean/Round9/FejerZero.lean` | ✅ passing | 21 | 10 |
 | `ThomLean.Round9.LogDet` | `ThomLean/Round9/LogDet.lean` | ✅ passing | 12 | 11 |
 | `ThomLean.Round9.Tightness` | `ThomLean/Round9/Tightness.lean` | ✅ passing | 2 | 2 |
+| `ThomLean.Round10.DetLower` | `ThomLean/Round10/DetLower.lean` | ✅ passing | 13 | 13 |
 
 | File | Content |
 |---|---|
@@ -233,6 +236,7 @@ The live status of every module is in the summary of the latest workflow run.
 | `ThomLean/Round9/FejerZero.lean` | `F_N(0) ≍ N/log²N`, `L^p` lower bounds, central entropy on `abs E ≤ N^{−β}` |
 | `ThomLean/Round9/LogDet.lean` | open chiral chain determinants, `∏(1+ω^t) = 2`, grid/circle averages of `log abs det` |
 | `ThomLean/Round9/Tightness.lean` | open-set transfer under moment convergence, local tightness ⇒ `μ_A ≪ dE` |
+| `ThomLean/Round10/DetLower.lean` | integer charpoly, `∫ log abs E dν_N ≥ 0`, `∫ log abs E dμ_A ≥ 0` |
 | `Audit.lean` | `#print axioms` for the principal theorems |
 | `numerics/` | Python scripts and data, not part of the proofs |
 
@@ -1011,6 +1015,73 @@ At zero, we now have sharp two-sided control:
 - `∫ log|E| dμ_A ≥ 0` (P), with `= 0` via the literature.
 
 The weighted and Fejér-entropy targets were not extended this round. Status unchanged: `WeightedTarget`, `FejerEntropyTarget`, the strip-entropy hypothesis, and absolute continuity of `μ_A` remain **open**.
+
+### 13. Fuglede–Kadison lower bound and exact rational-flux approximants (round 10)
+
+Labels: (U) unconditional and in Lean; (P) a paper proof; (N) numerics; (O) open. **Absolute continuity of `μ_A` is not proved.**
+
+#### 1. (U) `∫ log|E| dμ_A ≥ 0`, i.e. `Δ(A) ≥ 1`
+
+The proof is in `ThomLean/Round10/DetLower.lean`, namespace `ThomRound10`.
+
+- **`prod_ne_zero_eig_ge_one`** (generic finite Schreier graphs). The adjacency matrix is the image of an integer matrix (`adj_eq_map`), so its characteristic polynomial has integer coefficients (`charpoly_map`). With `charpoly = ∏(X − λ_j)` (`IsHermitian.charpoly_eq`), the coefficient of `X^{m₀}` (`m₀` = multiplicity of 0) is `∏_{λ_j≠0}(−λ_j)`. That is a nonzero integer, so `∏_{λ≠0}|λ| ≥ 1`. Hence `sum_log_eig_nonneg`: `Σ_j log|λ_j| ≥ 0`. Lean's `log 0 = 0` convention drops the zero eigenvalues.
+- **`integral_nuQ_avg`**. The vertex measure of `H₃(ℤ/N)` is the normalized eigenvalue counting measure. This uses the round-4 transitivity result `specMeasure_map_eq` and the column orthonormality of the eigenvector matrix. Hence `integral_log_nuQ_nonneg`: `∫ log|E| dν_N ≥ 0` for every finite quotient.
+- **`integral_logTrunc_muA_nonneg`**. Write `g_T(E) = log max(|E|, e^{−T})`. Then:
+  - `g_T` is continuous;
+  - `g_T ≥ log|·| − T·1_{0}` (`logTrunc_ge`), which gives `∫ g_T dν_N ≥ −T ν_N({0})`;
+  - `ν_N({0}) → 0` (`nuQ_zero_eventually_lt`), by upper semicontinuity on compact sets (`le_measureReal_of_moments`) and `μ_A{0} = 0`;
+  - exact moment matching plus Weierstrass then gives `∫ g_T dμ_A ≥ 0`.
+- **`integral_log_muA_nonneg`**. Dominated convergence in `T → ∞`, with dominating function `|log|E||`. It is integrable by `integrable_log_muA`, which comes from the round-8 bound `∫_{|E|<1} log(1/|E|) dμ_A < ∞`.
+
+Literature: this is the residually finite case of Lück's determinant conjecture (Schick), so it is not new. The value `Δ(A) = 1`, i.e. `≤ 0` as well, follows from known results, as noted in round 9 (Thouless formula plus Bourgain–Jitomirskaya). **The `≤` direction is not in Lean.**
+
+Side observation (N, checked for N = 5…13): the odd cyclic chain operators `H_{p,t}` have `|det H_{p,t}| = 2|Re ∏ c(n)|`. This equals 4 for `p ≠ 0`, and `2|2cos(πt/N)|^N` for `p = 0`. So `(1/N³) log|det A_N| = 2 log 2 / N` exactly. This identity is not in Lean, and the Lean proof above does not need it.
+
+#### 2. (P) Exact absolutely continuous rational-flux approximants
+
+For a prime `q`, let `μ_q = (1/q) Σ_{p<q} N_{p/q}`, where `N_{p/q}` is the θ-averaged density of states of the periodic critical almost Mathieu operator.
+
+**Chambers' relation** (checked numerically) is `tr M_θ(E) = D_p(E) − 2cos(2πqθ)`, with `D_p` a monic polynomial of degree `q` independent of θ. Together with Bloch's theorem, the pair `(2cos(qk), 2cos(2πqθ))` is distributed like `2cos a + 2cos b`. That gives
+
+`dμ_q = f_q dE`, with `f_q = (1/q)[ρ₀(E) + Σ_{p=1}^{q−1} (1/q)|D_p'(E)| ρ₀(D_p(E))]`,
+
+where `ρ₀(x) = K(√(1 − x²/16))/(2π²)` is the square-lattice density of states (`K` is the complete elliptic integral).
+
+Moments: `∫E^k dμ_q = τ(A^k)` exactly when `k² < 16q`, because closed walks of length `k` have area of modulus at most `k²/16`. So `μ_q` is a sequence of **absolutely continuous** measures with eventually exact moments.
+
+By `muA_ac_of_localTight` (round 9), uniform integrability of `f_q` on `{|E| ≥ ε}` would imply that μ_A is absolutely continuous.
+
+Validation (`numerics/chambers.py`):
+- `∫ f_{p,q} = 1.0002`;
+- histogram against `f_q` at `q = 7`: mean deviation 0.003;
+- sample moments 4, 28, 232 match.
+
+#### 3. (N) These approximants are *not* uniformly integrable
+
+Every band of every flux `p/q` carries the same `μ_q`-mass `1/q²`. On a band of width `w` the density of `μ_q` is at least of order `1/(q²w)`. Band widths come from `numerics/bandwidths.py` (output `out_bandwidths.txt`), using Bloch edges at `D = ±4`:
+
+| q | total width·q | 25% quantile of q²w | median q²w | share with q²w < 0.1 | share with q²w < 0.01 |
+|---|---|---|---|---|---|
+| 31 | 9.29 | 0.84 | 5.07 | 0.131 | 0.084 |
+| 61 | 9.31 | 0.29 | 3.26 | 0.197 | 0.127 |
+| 127 | 9.32 | 0.091 | 2.12 | 0.254 | 0.178 |
+| 251 | 9.33 | 0.028 | 1.33 | 0.301 | 0.212 |
+| 503 | 9.33 | 0.0078 | 0.78 | 0.353 | 0.257 |
+
+- The total width reproduces Thouless' `|Σ_{p/q}| ≈ 9.33/q`.
+- The narrow-band shares grow with `q` in every energy window (`|E| < 0.5`, `[0.5,1.5)`, `[1.5,2.5)`, `[2.5,4)`), not only near 0 or near the spectral edges.
+- Correspondingly, `μ_q(f_q > K, |E| ≥ 0.5)` in `out_chambers.txt` grows slowly with `q`. At `K = 100`: 0.093, 0.121, 0.157, 0.160, 0.165.
+- The relative entropy estimates (2.9 → 3.8) are biased low. Bands narrower than about 1e−14 fall below eigenvalue precision. The very smallest widths and the `L²` quantities in the outputs are precision- and variance-limited and should not be used.
+
+**Consequence.** Uniform integrability fails numerically for the exact periodic approximants. So if μ_A is absolutely continuous, the proof cannot go through uniform integrability of rational-flux band densities. It has to exploit cancellation between fluxes at scales coarser than the band widths. Fejér smoothing at scale `1/N` with `N ≲ √q` (round 8), or continuous flux averaging (rounds 7 and 9), are such scales. This also explains why the Fejér and strip entropies look bounded while `μ_q` develops spikes.
+
+None of this is a theorem: proving that the narrow-band share grows would need band-width lower and upper estimates at critical coupling, which I did not attempt.
+
+#### 4. Status
+
+- **Unconditional, in Lean:** everything from rounds 1–10, now including `Δ(A) ≥ 1`.
+- **Conditional, in Lean:** `muA_ac_of_localTight`. Its hypothesis is now known numerically to **fail** for the rational-flux approximants `μ_q`. It remains open for the continuous-flux model `σ_L`, whose round-9 tails were unresolved.
+- **Open (O):** absolute continuity; `WeightedTarget`; `FejerEntropyTarget`; `Δ(A) ≤ 1` in Lean; a flux Wegner estimate at scales above the band widths.
 
 ## Numerical evidence (see `numerics/README.md`)
 

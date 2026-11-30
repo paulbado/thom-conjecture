@@ -353,3 +353,14 @@ Evidence only. Lean proves `H_n(μ_A) ≤ 2H_n(σ_{2W}) + 2log2 + 1`. No uniform
   - away from 0 the `K = 10` tail is flat at about 0.01–0.02;
   - the tails at large K are not resolved.
 * No tightness is inferred.
+
+## Round 10: exact rational-flux approximants (`chambers.py`, `bandwidths.py`)
+
+* `python3 chambers.py q samples` (q prime) samples `E ~ μ_q = (1/q)Σ_p N_{p/q}` from Bloch eigenvalues. It evaluates the exact Chambers density `f_q = (1/q)[ρ₀ + Σ_p (1/q)|D_p'|ρ₀(D_p)]` at the samples and prints moments, relative entropy, `L^{3/2}`/weighted-`L²` estimates and `μ_q(f_q > K, |E| ≥ 0.5)`. Output: `out_chambers.txt`, q = 31…503.
+  - The `L²` columns and the entropy are precision- and variance-limited: bands narrower than eigenvalue precision are under-resolved.
+* `python3 bandwidths.py q …`: the band widths of the critical almost Mathieu operator at p/q, with quantiles of `q²w` and narrow-band shares, globally and by energy window. Output: `out_bandwidths.txt`.
+* Findings:
+  - The total width `≈ 9.33/q` reproduces Thouless.
+  - The share of bands with `q²w < c` grows with q for every c and every energy window (25% quantile of `q²w`: 0.84 → 0.0078 for q = 31 → 503).
+  - So `μ_q` is not uniformly integrable (numerically).
+* No tightness or regularity claim is made.
