@@ -45,3 +45,5 @@ import ThomLean.Round9.FejerZero
 import ThomLean.Round9.LogDet
 import ThomLean.Round9.Tightness
 import ThomLean.Round10.DetLower
+import ThomLean.Round11.CyclicDet
+import ThomLean.Round11.Block

@@ -352,3 +352,16 @@ open ThomChebyshev ThomHeisenberg ThomReductions ThomBridge
 #print axioms ThomRound10.integral_logTrunc_muA_nonneg
 #print axioms ThomRound10.integrable_log_muA
 #print axioms ThomRound10.integral_log_muA_nonneg
+-- Round 11
+#print axioms ThomRound11.perm_shift_cases
+#print axioms ThomRound11.sign_addRight_one
+#print axioms ThomRound11.det_cyc
+#print axioms ThomRound11.adjC_mul_Bm
+#print axioms ThomRound11.conjTranspose_Bm_mul
+#print axioms ThomRound11.det_adjC_eq
+#print axioms ThomRound11.prod_one_add_psi
+#print axioms ThomRound11.prod_bond_of_ne
+#print axioms ThomRound11.det_chain_of_ne
+#print axioms ThomRound11.norm_det_chain_zero
+#print axioms ThomRound11.log_abs_det_adj
+#print axioms ThomRound11.integral_log_nuQ_eq
