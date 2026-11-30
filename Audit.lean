@@ -338,3 +338,17 @@ open ThomChebyshev ThomHeisenberg ThomReductions ThomBridge
 #print axioms ThomRound9.circleAverage_log_one_add
 #print axioms ThomRound9.measureReal_open_le_of_moments
 #print axioms ThomRound9.muA_ac_of_localTight
+-- Round 10
+#print axioms ThomRound10.adj_eq_map
+#print axioms ThomRound10.prod_ne_zero_eig_ge_one
+#print axioms ThomRound10.sum_log_eig_nonneg
+#print axioms ThomRound10.integral_specMeasure
+#print axioms ThomRound10.integral_nuQ_avg
+#print axioms ThomRound10.integral_log_nuQ_nonneg
+#print axioms ThomRound10.continuous_logTrunc
+#print axioms ThomRound10.logTrunc_ge
+#print axioms ThomRound10.integral_logTrunc_nuQ_ge
+#print axioms ThomRound10.nuQ_zero_eventually_lt
+#print axioms ThomRound10.integral_logTrunc_muA_nonneg
+#print axioms ThomRound10.integrable_log_muA
+#print axioms ThomRound10.integral_log_muA_nonneg
