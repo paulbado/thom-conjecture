@@ -48,3 +48,4 @@ import ThomLean.Round10.DetLower
 import ThomLean.Round11.CyclicDet
 import ThomLean.Round11.Block
 import ThomLean.Round11.Escape
+import ThomLean.Round12.LocalFejer

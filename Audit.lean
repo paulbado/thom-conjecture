@@ -370,3 +370,9 @@ open ThomChebyshev ThomHeisenberg ThomReductions ThomBridge
 #print axioms ThomRound11.tendsto_integral_logTrunc_muA
 #print axioms ThomRound11.integral_log_le_logTrunc_muA
 #print axioms ThomRound11.integral_log_muA_eq_zero_iff
+-- Round 12
+#print axioms ThomRound12.measureReal_compact_le_of_setIntegral_fejer
+#print axioms ThomRound12.ac_restrict_of_localFejerUI
+#print axioms ThomRound12.muA_ac_of_localFejerUI
+#print axioms ThomRound12.muA_ac_of_stripFejerUI
+#print axioms ThomRound12.muA_ac_of_stripWegner

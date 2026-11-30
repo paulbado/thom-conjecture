@@ -1133,6 +1133,68 @@ Here `L_δ(N) = ∫_{|E|<δ} |log|E|| dν_N`.
 - **Not attacked this round:** flux-averaged Wegner estimates, `WeightedTarget`, `FejerEntropyTarget`. I found no estimate I could prove at scales above the band widths.
 - **Open (O):** absolute continuity; `WeightedTarget`; `FejerEntropyTarget`; uniform integrability of `log|E|` under `ν_N` at `0` (equivalently `Δ(A) ≤ 1` in Lean); a flux Wegner estimate above band scale.
 
+### 15. Absolute continuity: the strip route and the Wegner estimate that blocks it (round 12)
+
+Labels: (U) unconditional and in Lean; (P) paper; (N) numerics; (O) open. **Absolute continuity of `μ_A` is not proved.**
+
+#### 1. Why this route
+
+- Round 10: the exact rational-flux approximants `μ_q` are not uniformly integrable (narrow bands). Any proof has to average the flux continuously, at a scale above the band widths.
+- The strip measures `σ_W` average *both* phase `θ` and flux `α` continuously. They are already tied to `μ_A` in Lean by Fejér domination, `F_n^{μ_A} ≤ 2 F_n^{σ_{2W}}` for `n ≤ 2W` (`ThomStrip.fejer_dom`, round 8). So one only needs `σ_W` at its **own** scale `1/W` (the mean level spacing), never below it.
+- The log² singularity at `0` (rounds 6 and 8) is not an obstruction, because a.c. can be checked on `{|E| > ε}` (`muA_ac_iff_local`).
+
+Concretely, `σ_W = E_{θ,α} (1/W) Σ_k δ_{E_k}`, where `E_k` are the eigenvalues of the `W×W` matrix `H_W(θ,α)`. It has 1 on the off-diagonals and `2cos 2π(θ + jα)` on the diagonal, `j = 0…W−1`. This is the truncated critical almost Mathieu operator with random phase and random frequency. The Lean `σ_{W,N}` is its Riemann sum over the grid `(ℤ/N)²/N`.
+
+#### 2. (U) The weakest sufficient form, in Lean
+
+File `ThomLean/Round12/LocalFejer.lean` (namespace `ThomRound12`).
+
+- `measureReal_compact_le_of_setIntegral_fejer`: `μ(C) ≤ sup_N ∫_U F_N^μ dρ` for compact `C ⊆ U` open.
+- `LocalFejerUI F`: on open sets `U ⊆ {|E| > ε}`, `∫_U F_n dρ ≤ M(ε,η) ρ(U) + η` uniformly in `n`. This is uniform integrability away from `0`.
+- `ac_restrict_of_localFejerUI`, `muA_ac_of_localFejerUI`.
+- **`muA_ac_of_stripFejerUI`**: if the strip Fejér densities at their own scale, `F_n^{σ_{2n+2}}`, are `LocalFejerUI`, then `μ_A ≪ Leb`.
+- `StripWegner`: `F_n^{σ_{2n+2}} ≤ C(ε)` on `{|E| > ε}` for all `n`. `muA_ac_of_stripWegner`: `StripWegner ⇒ μ_A ≪ Leb`.
+
+These hypotheses are weaker than round 8's `fejerEntropyTarget_of_strip`: they are local, and they ask for uniform integrability rather than an entropy bound.
+
+#### 3. The blocking lemma (O)
+
+**Wegner estimate at the level-spacing scale.** For every `ε > 0` there is `C(ε)` such that for all `W` and every interval `I ⊆ {|E| ≥ ε}` with `|I| ≥ 1/W`,
+
+`E_{θ,α} #{k : E_k(H_W(θ,α)) ∈ I} ≤ C(ε) · W|I|.`
+
+In words: an interval of the size of the mean level spacing contains `O(1)` eigenvalues on average over phase and frequency. By the Fejér kernel's decay this gives `StripWegner`, hence `μ_A ≪ Leb` (on paper; only the step from `StripWegner` is in Lean). The uniformly integrable version (window counts UI in the window position) suffices as well.
+
+#### 4. (N) The lemma looks true
+
+`numerics/strip_wegner.py`, `strip_maxdens.py` (Monte Carlo over `(θ,α)`; densities normalized so that `∫ = 1`, uniform level = 1/8).
+
+| W | max density, window `1/W`, `|E| ≥ 1/2` (raw) | cross-validated max, window `2/W` | at E | 99% quantile |
+|---|---|---|---|---|
+| 64 | 0.45 | 0.40 | −2.58 | 0.33 |
+| 128 | 0.45 | 0.44 | −2.59 | 0.38 |
+| 256 | 0.60 | 0.53 | +2.59 | 0.37 |
+| 512 | 0.60 | 0.50 | +2.59 | 0.41 |
+| 1024 | 0.81 (noise ±0.2) | 0.62 | +2.60 | 0.40 |
+
+- No window on `|E| ≥ 1/2` has density above `0.81`, about 6.5 times the uniform level `1/8`. The UI tails `T(K)` (mass in windows of density `> K`) are zero for `K ≥ 2` at all `W`.
+- The maximum sits at `E ≈ ±2.59`. After removing the selection bias it grows slowly, `0.40 → 0.62` for `W = 64 → 1024` (about `+0.05` per doubling, compatible with a logarithmic peak of the density of `μ_A` there). The 99% quantile is flat at `≈ 0.4`.
+- Contrast with round 10: for the exact rational-flux approximants `μ_q`, the mass with density `> 100` on `|E| ≥ 1/2` is `0.09 → 0.17` and growing. Continuous flux averaging at scale `1/W` removes those spikes.
+
+So, numerically, `σ_W` at its own scale is uniformly integrable away from `0` for `W ≤ 1024`, with no spikes. Its maximal density is below `1` but may grow logarithmically near `E ≈ ±2.59`. So the UI form of the lemma (`muA_ac_of_stripFejerUI`) is the safer target; the bounded form (`StripWegner`) may fail at a logarithmic peak. This is evidence, not a proof.
+
+#### 5. Why the standard proofs of Wegner estimates do not apply (P/N)
+
+1. **Spectral averaging** (Wegner, Simon–Wolff) needs a parameter that moves all eigenvalues one way: `∂H ≥ c > 0`, or a rank-one monotone perturbation. Here `∂_θ H = diag(−4π sin 2π(θ+jα))` and `∂_α H = diag(−4π j sin …)` are indefinite, and no direction in the `(θ,α)` plane is monotone.
+2. **Large deviations and semi-algebraic sets** (Bourgain, Goldstein–Schlag) need a positive Lyapunov exponent. At critical coupling it vanishes on the spectrum.
+3. **Coarea in the phase.** The multiplicity is sharp: `det(E − H_W)` is a trigonometric polynomial of degree `W` in `θ` with unimodular top coefficient, so there are at most `2W` crossings in total. This gives `σ_W(I) ≤ 2|I|/δ + P(|∂_θ E| < δ)`. But phase velocities collapse: the median `|∂_θ E|` is `0.66, 0.28, 0.11, 0.037, 0.014, 0.005` for `W = 32…1024`, faster than `1/W`. These are the narrow bands of round 10 seen in the phase variable. At scale `|I| = 1/W` this route gives nothing.
+4. **Coarea in the flux.** Velocities are healthy (median `|∂_α E| = 14 → 22`), but the multiplicity is not. The degree bound is `W(W+1)`; the true count is `≈ 0.9 W^{1.5}` (round 7). The `√W` excess consists of fast crossings, each weighted `1/|∂_α E|`. So the density is a harmonic sum `(1/W) Σ_{crossings} 1/|∂_α E|`. No bound on the number of crossings alone, and no small-ball bound on the velocity alone, can control it.
+5. **Splitting the lemma does not help.** "Linear multiplicity" is false (the count is `W^{1.5}`). "Phase small-ball" is false. "Flux small-ball" is insufficient. Any proof has to control the harmonic sum directly, for example by a Kac–Rice formula in the flux variable, or by bounding `E_{θ,α} Im G_{jj}(E + i/W)` for the truncated critical operator.
+
+At `W = ∞` the lemma reads `sup_{η>0} ∫_0^1 dα E_θ Im G^{α,θ}_{00}(E + iη) ≤ C(ε)`. That is local boundedness of the frequency-averaged density of states of the critical almost Mathieu operator. For each irrational `α` that density of states is singular (spectrum of measure zero). So the bound has to come from the frequency average, i.e. from transversality of the Hofstadter butterfly in the flux direction.
+
+**This is where the route is blocked.** I found no argument for item 5, and no partial version of the lemma that I could prove.
+
 ## Numerical evidence (see `numerics/README.md`)
 
 Round 3 (`n ≤ 256`, see `numerics/README.md`): the weighted block energy `∑_{[128,256)} d_n²`

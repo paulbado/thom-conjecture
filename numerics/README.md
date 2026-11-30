@@ -370,3 +370,10 @@ Evidence only. Lean proves `H_n(μ_A) ≤ 2H_n(σ_{2W}) + 2log2 + 1`. No uniform
 * `python3 logmass.py N …` (N odd prime): `L_δ(N) = ∫_{|E|<δ} |log|E|| dν_N` from the chain spectra (only `2N−1` chains are needed, since `H_{p,t+p}` is a shift of `H_{p,t}` for `p ≠ 0`). The check column uses the exact Lean identity `∫ log|E| dν_N = 2 log 2/N`; the defect comes from eigenvalues below double precision and is added back in `Lc_1e-4`. Output: `out_logmass.txt`.
 * `python3 logmass_exact.py N …`: exact log-mass below `1e−12`, via `|det H_{p,t}| = 4` chain by chain. `--verify N p` compares one chain against 80-digit mpmath. Output: `out_logmass_exact.txt`.
 * Findings: `L_δ(N)` stabilizes in N (as it must) at about `0.6–0.9/log(1/δ)`, consistent with the round-6/8 bounds and with `Δ(A) = 1`. The exponentially small eigenvalues come from fluxes near 1/2 (and 1/4, 3/4, …). No claim about `Δ(A) ≤ 1` is made.
+
+## Round 12: the strip model at its own scale (`strip_wegner.py`, `strip_maxdens.py`)
+
+* Model: `W×W` truncated critical almost Mathieu matrices `H_W(θ,α)`, Monte Carlo over phase `θ` and flux `α`. This is the continuum version of the Lean strip measure.
+* `python3 strip_wegner.py c W …`: window densities at scale `c/W` on `|E| ≥ 1/2`, UI tails `T(K)`, and median phase/flux velocities (Hellmann–Feynman). Output `out_strip_wegner.txt` (c = 1, W = 32…1024).
+* `python3 strip_maxdens.py c S W …`: cross-validated maximal density (top windows from one half of the samples, re-measured on the other half). Outputs `out_strip_maxdens.txt` (W = 64…512), `out_strip_maxdens_1024.txt`.
+* Findings: no window above density `0.81` (uniform level `1/8`); UI tails zero; cross-validated maximum `0.40 → 0.62` at `E ≈ ±2.59`, growing slowly. Median `|∂_θ E|` collapses (`0.66 → 0.005`), median `|∂_α E|` grows slowly (`14 → 22`). Contrast with round 10: the rational-flux approximants have growing spikes. No claim of a proof.
